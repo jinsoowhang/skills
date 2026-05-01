@@ -41,6 +41,48 @@ mkdir -p ~/.claude/skills/grill-me-yolo
 cp skills/grill-me-yolo/SKILL.md ~/.claude/skills/grill-me-yolo/
 ```
 
+### `summarize`
+
+Summarizes a project by scanning its code folder, project notes, and Claude Code memory file, then printing a structured overview to the conversation. Three scopes: whole project, recent activity, or next steps.
+
+**Usage**
+
+```
+/summarize [ProjectName]
+```
+
+If `ProjectName` is omitted, defaults to the current directory's basename.
+
+**Install**
+
+```bash
+mkdir -p ~/.claude/skills/summarize
+cp skills/summarize/SKILL.md ~/.claude/skills/summarize/
+```
+
+**Customize:** the skill assumes projects live under `~/projects/{ProjectName}/` and Claude Code memory lives under `~/.claude/memory/`. If your layout differs, edit the path placeholders in `SKILL.md` (search for `~/projects/` and `~/.claude/memory/`). Requires the Claude Code auto-memory feature for the memory step to be useful.
+
+### `wrap-up`
+
+Templates the end-of-session routine for Claude Code: preview → atomic commits → push (PR or direct) → memory updates → session notes → report. Approval-gated so nothing commits or pushes before you confirm. Adapt to your layout — see Customize below.
+
+**Usage**
+
+```
+/wrap-up
+```
+
+Trigger phrases: "wrap up", "let's wrap up", "done for today", "end session".
+
+**Install**
+
+```bash
+mkdir -p ~/.claude/skills/wrap-up
+cp skills/wrap-up/SKILL.md ~/.claude/skills/wrap-up/
+```
+
+**Customize:** assumes session notes go to `~/projects/{Name}/notes/Session Notes YYYY-MM-DD.md` and Claude Code memory lives at `~/.claude/memory/`. Edit the path placeholders in `SKILL.md` if your layout differs. The memory step assumes the Claude Code auto-memory feature is enabled.
+
 ## Credits
 
 `grill-me-yolo` is a variant of [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/grill-me) by [Matt Pocock](https://github.com/mattpocock).
