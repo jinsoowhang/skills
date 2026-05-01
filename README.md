@@ -25,7 +25,7 @@ cp skills/council/SKILL.md ~/.claude/skills/council/
 
 ### `grill-me-yolo`
 
-Auto-answer variant of [grill-me](https://github.com/mattpocock/skills/tree/main/skills/grill-me). Generates the full set of grill-me questions about a plan or design and answers each with a recommended answer, as a flat list — instead of interviewing you one question at a time.
+Auto-answer variant of [grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md). Generates the full set of grill-me questions about a plan or design and answers each with a recommended answer, as a flat list — instead of interviewing you one question at a time.
 
 **Usage**
 
@@ -85,7 +85,7 @@ cp skills/wrap-up/SKILL.md ~/.claude/skills/wrap-up/
 
 ## Credits
 
-`grill-me-yolo` is a variant of [`grill-me`](https://github.com/mattpocock/skills/tree/main/skills/grill-me) by [Matt Pocock](https://github.com/mattpocock).
+`grill-me-yolo` is a variant of [`grill-me`](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md) by [Matt Pocock](https://github.com/mattpocock).
 
 ## License
 
