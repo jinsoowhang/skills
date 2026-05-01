@@ -4,6 +4,25 @@ Custom [Claude Code](https://docs.claude.com/en/docs/claude-code) skills.
 
 ## Skills
 
+### `council`
+
+Spawns a 6-agent panel — 5 domain experts plus a devil's advocate — to research, debate, and synthesize a recommendation on any question. Useful for architecture decisions, technology comparisons, career/portfolio questions, or anything that benefits from diverse perspectives.
+
+**Usage**
+
+```
+/council <question or topic>
+```
+
+Examples: `/council Should I use PostgreSQL or MongoDB?` · `/council How should I structure my portfolio projects?`
+
+**Install**
+
+```bash
+mkdir -p ~/.claude/skills/council
+cp skills/council/SKILL.md ~/.claude/skills/council/
+```
+
 ### `grill-me-yolo`
 
 Auto-answer variant of [grill-me](https://github.com/mattpocock/skills/tree/main/skills/grill-me). Generates the full set of grill-me questions about a plan or design and answers each with a recommended answer, as a flat list — instead of interviewing you one question at a time.
