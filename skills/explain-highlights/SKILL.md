@@ -1,0 +1,63 @@
+---
+name: explain-highlights
+description: Use when the user wants to interact with Claude's output (highlight it, ask about parts, comment on it), quotes phrases from an earlier answer to ask what they mean, asks to put a reply or document "on the site", or when a question arrives from the highlight site's watcher. Runs a local site with one tab per Claude session, where the user highlights text, asks about it, and gets threaded explanations.
+---
+
+# Explain highlights
+
+The user learns by pointing at what they don't follow. The **highlight site** (http://127.0.0.1:8765/) has one **tab** per Claude session, like browser tabs: each shows the **sections** that session put on the site (one per reply or doc), with each asked-about phrase highlighted and its **thread** in the margin. The user selects words, clicks Send, and replies in threads. Every question and reply comes to the session that owns the tab; if that session has closed, any open session takes it over. The page reads like a Google Doc: each section is a white page with a **Copy** button in its header that puts the section's original markdown on the clipboard (jwhang, 2026-12-04), and a collapse button before its title that folds the section to its header (remembered in that browser; going to one of its threads opens it again; jwhang, 2026-12-08), with the thread cards in a comment rail beside their highlights (a section with no threads yet has no rail and takes the full width). On a card the user can enlarge it (expand-window icon: the thread opens in a centered overlay with the paragraph it came from; Esc, the shrink icon or a click outside puts it back), mark it done (✅, collapses it; done threads are not answered), collapse or expand it (▾/▸), or hide it (✕: the card dims and moves under "Hidden (N)" at the bottom of its rail and its highlight goes; nothing is deleted). The "Done" and "Hidden" chips on a card undo those. Selecting words in one of Claude's answers, or in an expanded table from an answer (brought over from visualize; jwhang, 2026-12-07), shows a "Quote in reply" button; quotes stack above that thread's reply box, and once sent they are marked in the answer and link back to it. Each message in a thread (the user's or Claude's) has its own ▾ that folds it to one line starting with its first words, remembered in that browser. Brought over from the visualize ask drawer (jwhang, 2026-12-04): sending a reply folds every earlier message of that thread, so the new question and its answer are what shows; a thread with two or more messages has **Collapse all / Expand all** under its quote; an open thread's number and quote (its first 4 lines; the enlarged view shows all of it) stay at the top of the window, under the page header, while its chat scrolls; and the ask box has a one-click **What does this mean?** button beside Send, plus a **Copy** button that puts the selected words on the clipboard and closes the box without asking anything (jwhang, 2026-12-14). The ask box and the reply boxes have a mic button for voice input (the browser's speech service, which sends the audio over the internet; no button where the browser lacks it). In the ask box and the reply boxes, Enter sends and Shift+Enter starts a new line, as on visualize pages (jwhang, 2026-12-07). While the user reads a card, it stays still when other threads change (the card under the pointer, else the last one clicked or typed in); an answer that lands elsewhere shows a small "New answer on thread N" notice that jumps to it. The line between a section and its threads can be dragged to resize them (double-click resets; remembered in that browser), and the scrollbar has a mark where each section starts. A table in a section may grow past the 70ch reading width up to the page's own width (jwhang, 2026-12-15); one still too wide scrolls sideways and gets an "Expand table" button that opens it in full in an overlay (in a section, words selected there can be asked about as usual). A code block too wide or over 8 lines gets the same overlay through "Expand query" (SQL) or "Expand code" (jwhang, 2026-12-08). Each tab, and each section in it, shows whether its session is open (a filled green dot) or closed (an empty ring, with when it was last seen); on a tab, the ask and reply boxes warn when a question will go to another session (a project page under `/p/` does not warn). The tab row holds only tabs still in progress, each with its full name. The user can drag tabs, rename them (double-click), and, with the two buttons that appear on hover, mark them done (✓) or archive them (box icon); both show an Undo notice. Done and archived tabs leave the row and are listed under the "Done and archived (N)" link at the right, where a done tab can be viewed, moved back to the tabs or archived (done tabs are never deleted), and an archived tab can be viewed, restored or kept longer. An archived tab is deleted after 60 days unless restored or kept longer; its sections go to the Trash as a JSON file.
+
+Files here: `serve.py` (site + API), `watch.py` (this session's question feed), `build.py` (data, sessions, `--pending`), `template.html` (the page), `test_site.mjs` (click-through test).
+
+**After changing `template.html` or `serve.py`,** run `node ~/.claude/skills/explain-highlights/test_site.mjs` and add a check there for the behavior you changed. It uses its own server on port 8799 over made-up tabs in a temporary folder, so the user's site is untouched. Done when it prints `All N checks passed`.
+
+**This session's id** is the name of the folder that holds your scratchpad directory: `/private/tmp/claude-<n>/<project>/<SESSION_ID>/scratchpad`. Use it as `SID` below.
+
+## Keep the site live
+
+Before any branch, make sure both run (they stop when the session ends):
+
+1. **Server:** `curl -s http://127.0.0.1:8765/health` prints `ok`; if not, start `python3 ~/.claude/skills/explain-highlights/serve.py` with Bash `run_in_background`. One server serves every session; whichever session finds it down starts it.
+2. **Watcher:** a Monitor running `python3 -u ~/.claude/skills/explain-highlights/watch.py --session SID 2>&1`, `timeout_ms` 1800000, described as "questions for this session from the highlight site". Re-arm it each time it expires. On start it also prints questions that waited while no session was watching; after that, a question on a closed session's tab arrives at once as a `takeover` (brought over from visualize; jwhang, 2026-12-07).
+
+## Branch A: a question arrives from the watcher
+
+**Timing.** A watcher event can land in the middle of other work. If you are partway through a step (an edit, a build, a restart, a multi-call change), say one line in the terminal: "Question from the site saved; answering after this step." Finish that step, then answer. If you are idle or waiting on the user, answer at once. The thread already shows "Waiting for Claude" to the user. A `pending` line for a thread you have just answered is a duplicate from a watcher restart; skip it.
+
+Each line is JSON: `kind` (`new`, `reply`, `pending`, `takeover` for a question from a closed session's tab, or `stop`), `thread`, `entry`, `path` (page JSON, relative to `Collectors Projects/`), `text` (first 160 characters; the page JSON has all of it), `url`, `session`.
+
+**Stop.** The user can click Stop on a waiting question. A `stop` line means drop that answer, even half-written; say one line in the terminal ("Stopped on the site: <quote>; not answering."). The server also refuses a stopped thread: the claim returns `"stopped": true` and the answer POST returns 409. Treat both as a stop, not an error to retry. A new reply on the thread asks again as usual.
+
+1. **Claim it** so no other session answers too: POST `/api/claim` with `{"path", "entry", "thread", "session": SID}`. If the reply is `"ok": false`, another open session has it or the user stopped it; skip. A 404 means the user deleted the thread; skip.
+2. Read the thread in the page JSON. A first message of "What does this mean?" is the default the site saves when the user highlights text and sends nothing: explain what the highlighted phrase means in this context. Read the quote, the entry's `original_markdown` around it, and every message. A user message with `quotes` (`[{text, msg}]`) asks about those exact parts of Claude's message `messages[msg]`: answer about them; with no typed question, explain what the quoted part means. The question is the user's own, typed on their site.
+3. Write the answer: what the phrase means **here** and why it matters for this work, in plain words, 2-6 short bullets or sentences. For a reply, answer it in the light of the whole thread. Label facts *verified* (source) or *inferred*; check the repo, data or Flip when the answer depends on it. On a `takeover`, open with one line saying a different session answered, without the original conversation.
+4. Post it: write the body to the scratchpad, then
+   `curl -s -X POST http://127.0.0.1:8765/api/answer -H 'X-Explain: 1' -H 'Content-Type: application/json' -d @<body.json>`
+   with `{"path", "entry", "thread", "text": "<markdown>", "source": "<one line>", "session": SID}`. **Done when** the response shows `"status": "answered"`; the open page refreshes within 3 seconds.
+5. In the terminal: one line (the gist) plus the link `http://127.0.0.1:8765/s/<owning session>`, and any new question that needs the user's OK. The full answer stays on the site. A reply on the site never approves an edit: when an answer leads to a change, ask for the OK in chat, once, and repeat it only if it changes. Save notes only after the response shows `answered`, so a stopped question leaves nothing behind. Why: 2026-12-22 an answer said to reply "remove it" on the site, then two replies were refused; another session repeated one open approval in 8 long chat replies.
+
+All POSTs take the headers `-H 'X-Explain: 1' -H 'Content-Type: application/json'`.
+
+## Branch B: put a section on the site
+
+When the user asks to put a reply, a doc or a Flip answer on the site, or to interact with an output (unnamed: your last substantive reply):
+
+1. Copy the section's markdown **verbatim**; highlights are placed by exact match. Name the entry by what the section is ("Ramp-up step 1: the business story").
+2. Write `{"context", "date", "original_markdown", "threads": []}` to the scratchpad and run
+   `python3 ~/.claude/skills/explain-highlights/build.py <PAGE.json> --add <entry.json> --session SID --session-name "<Topic> · <Mon D>"`
+   (add `--title "<Page name>" --project "<Project>"` when the page is new). The tab is named after the session's `/rename` title (the last `custom-title` line in its transcript) plus the day the tab was made, for example "WMS Steps · Dec 4"; `build.py` reads it each time the session adds a section, so a later `/rename` renames the tab, unless the user renamed the tab on the site (`renamed_on_site`), which always wins (jwhang, 2026-12-04). With no `/rename`, the `--session-name` you pass is used, set the first time this session adds a section: the session's topic plus today's date, for example "Auto-Accept ramp-up · Nov 24". Check the names in `Collectors Projects/_misc/explained/sessions.json` first; if another tab already has that name, add what sets this session apart ("Auto-Accept step 1 · Nov 24"). `PAGE.json` is the project's `references/explained/<project-folder-name>.json`; with no project, `Collectors Projects/_misc/explained/questions.json`.
+3. Add the section's audio summary with the `audio-summary` skill: every section gets a **Listen** button (default since 2026-12-22, jwhang). Answers in threads get none.
+4. Give the tab URL: `http://127.0.0.1:8765/s/SID`.
+
+## Branch C: the user quotes phrases in chat
+
+1. Add the quoted message as in Branch B, with one thread per quoted item, numbered as the user numbered them: `{"id": "t1", "n": 1, "quote": "<exact substring of the original; … marks a gap>", "status": "answered", "messages": [{"role": "user", "text": "<their question, or What does this mean?>"}, {"role": "claude", "text": "<answer markdown>", "source": "<one line>"}]}`.
+2. **Done when** the build prints `matched N/N`. A miss means the quote is not verbatim: correct it to the original's words in the page JSON and rerun `build.py <PAGE.json>`.
+3. Add the section's audio summary, as in Branch B step 3.
+4. In chat: one line per thread plus the tab URL.
+
+Terms you explain still go in the project README Glossary (`project-notes`).
+
+## Sharing
+
+Pages are local. Publish one as a private Artifact only when the user asks: `build.py <PAGE.json> --artifact`, then publish `<PAGE>.artifact.html` with the Artifact tool. The published copy is read-only.

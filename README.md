@@ -38,6 +38,12 @@ mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight"
 cp -R skills/explain-highlight/. "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight/"
 ```
 
+### `explain-highlights`
+
+Claude workflow for highlighting parts of an answer, asking follow-up questions, and reading threaded explanations on a local site.
+
+[Skill instructions](skills/explain-highlights/SKILL.md) are included here. To run the workflow, use an existing Claude setup with the highlight-site runtime (`serve.py`, `watch.py`, `build.py`, and `template.html`) and its companion skills. The supplied Markdown documents that setup.
+
 ### `grill-me-yolo`
 
 Auto-answer variant of [grill-me](https://github.com/mattpocock/skills/blob/main/skills/productivity/grill-me/SKILL.md). Generates the full set of grill-me questions about a plan or design and answers each with a recommended answer, as a flat list — instead of interviewing you one question at a time.
