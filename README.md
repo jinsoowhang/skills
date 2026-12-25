@@ -1,6 +1,6 @@
 # skills
 
-Custom [Claude Code](https://docs.claude.com/en/docs/claude-code) skills.
+Custom skills for AI coding agents, including Codex and [Claude Code](https://docs.claude.com/en/docs/claude-code).
 
 ## Skills
 
@@ -21,6 +21,21 @@ Examples: `/council Should I use PostgreSQL or MongoDB?` · `/council How should
 ```bash
 mkdir -p ~/.claude/skills/council
 cp skills/council/SKILL.md ~/.claude/skills/council/
+```
+
+### `explain-highlight`
+
+Presents an answer or report as a locally hosted website. It opens in your browser with collapsible sections and a Light, Dark, or System appearance setting.
+
+**Usage**
+
+Say `site` to open the latest substantive answer. Include `site` with a new request to present its result as a webpage.
+
+**Install in Codex**
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight"
+cp -R skills/explain-highlight/. "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight/"
 ```
 
 ### `grill-me-yolo`
