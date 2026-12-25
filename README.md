@@ -23,26 +23,9 @@ mkdir -p ~/.claude/skills/council
 cp skills/council/SKILL.md ~/.claude/skills/council/
 ```
 
-### `explain-highlight`
+### [explain-highlights](skills/explain-highlights/SKILL.md)
 
-Presents an answer or report as a locally hosted website. It opens in your browser with collapsible sections and a Light, Dark, or System appearance setting.
-
-**Usage**
-
-Say `site` to open the latest substantive answer. Include `site` with a new request to present its result as a webpage.
-
-**Install in Codex**
-
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight"
-cp -R skills/explain-highlight/. "${CODEX_HOME:-$HOME/.codex}/skills/explain-highlight/"
-```
-
-### `explain-highlights`
-
-Claude workflow for highlighting parts of an answer, asking follow-up questions, and reading threaded explanations on a local site.
-
-[Skill instructions](skills/explain-highlights/SKILL.md) are included here. To run the workflow, use an existing Claude setup with the highlight-site runtime (`serve.py`, `watch.py`, `build.py`, and `template.html`) and its companion skills. The supplied Markdown documents that setup.
+Say **site** to open a local version of an answer or report. Use a configured Claude highlight runtime for threaded questions, or a standalone local report with collapsible sections and Light, Dark, and System modes. The interactive runtime is a separate installation.
 
 ### `grill-me-yolo`
 
@@ -103,6 +86,18 @@ cp skills/wrap-up/SKILL.md ~/.claude/skills/wrap-up/
 ```
 
 **Customize:** assumes session notes go to `~/projects/{Name}/notes/Session Notes YYYY-MM-DD.md` and Claude Code memory lives at `~/.claude/memory/`. Edit the path placeholders in `SKILL.md` if your layout differs. The memory step assumes the Claude Code auto-memory feature is enabled.
+
+## More skills
+
+- [audio-summary](skills/audio-summary/SKILL.md) — Record a short spoken overview of a page and attach an accessible Listen control.
+- [column-map](skills/column-map/SKILL.md) — Trace dbt columns across model layers or compare their lineage between versions.
+- [daily-sign-in](skills/daily-sign-in/SKILL.md) — Prepare a daily note, carry tasks forward, and file meeting notes.
+- [in-your-own-words](skills/in-your-own-words/SKILL.md) — Restate a request, assumptions, and success criteria before an agreed checkpoint.
+- [retro](skills/retro/SKILL.md) — Review agent sessions for recurring friction and rank potential improvements.
+- [row-by-row](skills/row-by-row/SKILL.md) — Prepare a narrated technical learning episode with synchronized visuals.
+- [visualize](skills/visualize/SKILL.md) — Present diffs, lineage, review maps, and sample rows in a local page.
+
+Install the selected skill by copying its whole directory into your agent's skills directory. Copy linked companion skills as needed.
 
 ## Credits
 

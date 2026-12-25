@@ -1,5 +1,5 @@
 (() => {
-  const storageKey = 'explain-highlight-appearance';
+  const storageKey = 'explain-highlights-appearance';
   const system = window.matchMedia('(prefers-color-scheme: dark)');
   let appearance = 'system';
 
